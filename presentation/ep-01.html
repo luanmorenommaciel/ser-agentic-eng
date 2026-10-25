@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EP 01 · O Que É Engenharia Agêntica? (99% explica errado)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --disp: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif;
+    --body: 'DM Sans', system-ui, sans-serif;
+    --mono: 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+
+    --paper: #ecebe5;
+    --card: #f6f5f0;
+    --ink: #1b1a17;
+    --dim: #6d6b64;
+    --line: #cfccc2;
+    --hl: #cddcf7;
+    --hl-dark: #1f3566;
+    --gold: #c99a2e;
+    --dark: #1b1a18;
+
+    --ctx: #3b7ff2; --ctx-bg: #e6eefc; --ctx-soft: #a9c4f5;
+    --run: #1f9a52; --run-bg: #e4f3ea; --run-soft: #9fd3b2;
+    --ctl: #e2504a; --ctl-bg: #fbe9e7; --ctl-soft: #f2aaa6;
+    --fab: #8b5a2b; --fab-bg: #f3e9de; --fab-soft: #d2b393;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #cfcdc6; overflow: hidden; }
+  body { font-family: var(--body); color: var(--ink); -webkit-font-smoothing: antialiased; }
+
+  /* Fixed 1920×1080 stage, scaled to the window: what you see is what gets recorded */
+  #stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center center; overflow: hidden; }
+  .slide { position: absolute; inset: 0; background-color: var(--paper); opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility 0s linear .45s; }
+  .slide.is-active { opacity: 1; visibility: visible; transition: opacity .45s ease; }
+  .bg-hatch { background-image: repeating-linear-gradient(135deg, rgba(27,26,23,.045) 0 1px, transparent 1px 13px); }
+  .bg-grid { background-image: linear-gradient(rgba(27,26,23,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(27,26,23,.05) 1px, transparent 1px); background-size: 36px 36px; }
+  .slide.dark { background-color: var(--dark); color: #f2f0e8; }
+
+  /* chrome */
+  .frame { position: absolute; inset: 0 88px; border-left: 1px solid var(--line); border-right: 1px solid var(--line); pointer-events: none; }
+  .bar { position: absolute; left: 0; right: 0; height: 80px; display: flex; align-items: center; justify-content: space-between; padding: 0 120px; font-family: var(--mono); font-size: 14px; color: var(--dim); z-index: 3; }
+  .bar.top { top: 0; border-bottom: 1px solid var(--line); }
+  .bar.bottom { bottom: 0; border-top: 1px solid var(--line); font-size: 13px; }
+  .brand { font-family: var(--body); font-size: 18px; color: var(--ink); display: flex; align-items: center; gap: 12px; }
+  .brand i { width: 15px; height: 15px; background: var(--hl); border: 1.5px solid var(--ink); }
+  .where b { color: var(--ink); font-weight: 700; }
+  .count { border: 1px solid var(--line); background: var(--card); padding: 6px 12px; border-radius: 3px; color: var(--ink); }
+  .dark .frame, .dark .bar { border-color: rgba(255,255,255,.09); }
+  .dark .bar { color: #8d8a80; }
+  .dark .brand, .dark .where b, .dark .count { color: #f2f0e8; }
+  .dark .brand i { border-color: #f2f0e8; }
+  .dark .count { background: #24231f; border-color: rgba(255,255,255,.14); }
+
+  /* type */
+  .content { position: absolute; top: 112px; left: 150px; right: 150px; bottom: 104px; display: flex; flex-direction: column; }
+  .kicker { font-family: var(--mono); font-size: 15px; letter-spacing: .3em; text-transform: uppercase; color: var(--dim); }
+  .dark .kicker { color: #8d8a80; }
+  .disp { font-family: var(--disp); font-weight: 800; letter-spacing: -.045em; line-height: .96; text-transform: uppercase; }
+  .h1 { font-size: 64px; margin: 16px 0 26px; }
+  .hl { background: linear-gradient(transparent 6%, var(--hl) 6%, var(--hl) 94%, transparent 94%); padding: 0 .06em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .dark .hl, .bridge .hl { background: linear-gradient(transparent 6%, var(--hl-dark) 6%, var(--hl-dark) 94%, transparent 94%); color: #fff; }
+  .lead { font-size: 26px; line-height: 1.45; color: var(--dim); }
+  .lead b { color: var(--ink); font-weight: 600; }
+  .dark .lead { color: #bdbab0; }
+  .dark .lead b { color: #f2f0e8; }
+
+  .callout { background: var(--dark); color: #f2f0e8; display: flex; align-items: center; gap: 26px; padding: 22px 28px; font-size: 24px; line-height: 1.4; }
+  .callout em { font-style: normal; color: #fff; background: var(--hl-dark); padding: 0 .18em; }
+  .tag { font-family: var(--mono); font-weight: 700; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; background: var(--hl); color: var(--ink); padding: 8px 14px; white-space: nowrap; }
+  .tag.red { background: var(--ctl); color: #fff; }
+
+  .lchip { font-family: var(--mono); font-size: 15px; letter-spacing: .08em; text-transform: uppercase; padding: 7px 12px; color: #fff; display: inline-block; }
+  .lchip.ctx { background: var(--ctx); } .lchip.run { background: var(--run); }
+  .lchip.ctl { background: var(--ctl); } .lchip.fab { background: var(--fab); }
+
+  /* motion */
+  .rv { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s cubic-bezier(.2,.7,.3,1); }
+  .is-active .rv { opacity: 1; transform: none; transition-delay: calc(120ms + var(--d, 0) * 90ms); }
+  [data-step] { transition: opacity .5s ease; }
+  [data-step]:not(.shown) { opacity: 0; }
+  .gdots { animation: gdots 1.1s linear infinite; }
+  .halo { animation: halo 2.8s ease-in-out infinite; }
+  @keyframes gdots { to { stroke-dashoffset: -18; } }
+  @keyframes halo { 50% { stroke-opacity: .12; } }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+  svg .m { font-family: var(--mono); }
+  svg .d { font-family: var(--disp); font-weight: 800; }
+  svg .b { font-weight: 700; }
+  svg text { font-family: var(--body); }
+
+
+  /* 01 · cover tiles */
+  .tiles-wrap { position: relative; padding: 16px; }
+  .tiles-wrap > i { position: absolute; width: 24px; height: 24px; border: 2px solid var(--ink); }
+  .tiles-wrap > i.tl { top: 0; left: 0; border-right: 0; border-bottom: 0; }
+  .tiles-wrap > i.tr { top: 0; right: 0; border-left: 0; border-bottom: 0; }
+  .tiles-wrap > i.bl { bottom: 0; left: 0; border-right: 0; border-top: 0; }
+  .tiles-wrap > i.br { bottom: 0; right: 0; border-left: 0; border-top: 0; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 210px); border: 1px solid var(--line); background: var(--card); }
+  .tile { height: 200px; padding: 22px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-direction: column; justify-content: space-between; }
+  .tile:nth-child(3n) { border-right: none; }
+  .tile:nth-last-child(-n+3) { border-bottom: none; }
+  .tile .n { font: 800 80px/1 var(--disp); letter-spacing: -.04em; }
+  .tile .l { font-family: var(--mono); font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); line-height: 1.5; }
+  .tile.y { background: var(--hl); }
+  .tile.y .l { color: var(--ink); }
+
+  /* 02 · wrong definitions */
+  .wrong { font-size: 34px; padding: 18px 26px; border: 1px solid rgba(255,255,255,.14); background: #24231f; color: #a9a69c; text-decoration: line-through; text-decoration-color: var(--ctl); text-decoration-thickness: 3px; }
+
+  /* 03 · share bar */
+  .share { display: flex; height: 190px; border: 2px solid var(--ink); background: var(--card); }
+  .seg { display: flex; align-items: flex-end; padding: 16px 20px; font-family: var(--mono); font-size: 16px; text-transform: uppercase; letter-spacing: .1em; overflow: hidden; white-space: nowrap; }
+  .seg.ai { background: var(--ink); color: #f2f0e8; }
+  .seg.range { background: repeating-linear-gradient(135deg, var(--hl) 0 10px, #a9c2ef 10px 20px); font-weight: 700; border-left: 2px solid var(--ink); border-right: 2px dashed var(--ink); }
+  .is-active .seg.ai { animation: grow 1.3s .5s cubic-bezier(.2,.7,.3,1) both; }
+  @keyframes grow { from { width: 0; } }
+  .ticks { position: relative; height: 34px; font-family: var(--mono); font-size: 16px; color: var(--dim); }
+  .ticks span { position: absolute; top: 10px; transform: translateX(-50%); }
+
+  /* 04 · ladder */
+  .ladder { display: flex; align-items: flex-end; gap: 14px; margin-top: auto; }
+  .rung { flex: 1; background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--ink); padding: 22px 22px 20px; display: flex; flex-direction: column; position: relative; }
+  .rung.r1 { height: 420px; } .rung.r2 { height: 495px; } .rung.r3 { height: 570px; }
+  .rung.r4 { height: 645px; background: var(--hl); border: 2px solid var(--ink); border-top-width: 4px; }
+  .rung .num { align-self: flex-start; font-family: var(--mono); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; background: var(--ink); color: #f2f0e8; padding: 5px 10px; margin-bottom: 16px; }
+  .rung .name { font: 800 38px/.98 var(--disp); letter-spacing: -.035em; text-transform: uppercase; margin-bottom: 14px; }
+  .rung .what { font-size: 19px; line-height: 1.45; color: var(--dim); }
+  .rung.r4 .what { color: var(--ink); }
+  .rung .verdict { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 15px; letter-spacing: .1em; text-transform: uppercase; }
+  .rung.r4 .verdict { border-color: rgba(0,0,0,.25); font-weight: 700; }
+  .lad-arrow { font: 800 34px var(--disp); color: var(--dim); align-self: center; }
+  .here { position: absolute; top: -54px; left: -2px; font-family: var(--mono); font-size: 14px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; background: var(--ctl); color: #fff; padding: 8px 12px; }
+  .here::after { content: ''; position: absolute; left: 22px; bottom: -9px; border: 9px solid transparent; border-bottom: 0; border-top-color: var(--ctl); }
+
+  /* 05 · comparison */
+  .vs { position: relative; display: grid; grid-template-columns: 300px 1fr 1fr; }
+  .vs-panel { position: absolute; top: 0; bottom: 0; right: 0; left: calc(300px + (100% - 300px) / 2); background: #fbfaf6; border: 1.5px solid var(--ink); border-radius: 18px; box-shadow: 0 34px 60px -30px rgba(27,26,23,.38); }
+  .vs > div:not(.vs-panel) { position: relative; }
+  .vs-h { padding: 28px 34px 22px; display: flex; flex-direction: column; gap: 10px; }
+  .vs-h .k { font-family: var(--mono); font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: var(--dim); }
+  .vs-h .t { font: 800 36px/1 var(--disp); letter-spacing: -.03em; text-transform: uppercase; }
+  .vs-h.vibe .t { color: #a19e95; }
+  .vs-h.ag .k { color: var(--ink); }
+  .vs-d, .vs-v, .vs-a { padding: 26px 34px; display: flex; align-items: center; gap: 18px; font-size: 24px; line-height: 1.35; border-top: 1px solid var(--line); }
+  .vs-a { border-top-color: rgba(27,26,23,.09); margin: 0 1.5px; }
+  .vs-d { padding-left: 0; font-family: var(--mono); font-size: 15px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+  .vs-d b { flex: none; width: 36px; height: 36px; border: 1.5px solid var(--ink); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font: 700 14px var(--mono); letter-spacing: 0; color: var(--ink); }
+  .vs-v { color: var(--dim); }
+  .vs i { flex: none; width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font: 700 16px/1 var(--body); font-style: normal; }
+  .vs i.x { border: 1.5px solid #bdbab0; color: #a19e95; }
+  .vs i.ok { background: var(--ink); color: #fff; }
+
+  /* 06 · quote */
+  .quote { position: relative; }
+  .qm { position: absolute; left: -100px; top: -40px; font: 800 170px/1 var(--disp); color: var(--hl); -webkit-text-stroke: 2px var(--ink); }
+
+  /* 07 · disciplines */
+  .ring { transform-box: fill-box; transform-origin: center; }
+  .is-active .ring { animation: ringin .8s cubic-bezier(.2,.7,.3,1) both; }
+  @keyframes ringin { from { opacity: 0; transform: scale(.82); } }
+  .dl { flex: 1; border-top: 2px solid var(--ink); }
+  .dr { display: grid; grid-template-columns: 190px 1fr 270px; align-items: center; gap: 20px; padding: 15px 14px; border-bottom: 1px solid var(--line); }
+  .dr.head { font-family: var(--mono); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); padding: 10px 14px; }
+  .dn { font: 800 26px/1 var(--disp); text-transform: uppercase; letter-spacing: -.02em; }
+  .dw { font-size: 21px; color: var(--dim); line-height: 1.3; }
+  .de { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+  .de span { font-family: var(--mono); font-size: 13px; border: 1px solid var(--ink); padding: 3px 6px; background: var(--card); }
+  .dr.model { background: var(--hl); }
+  .dr.model .dw { color: var(--ink); }
+
+  /* 08 · layers */
+  .layers { display: flex; flex-direction: column; gap: 14px; }
+  .layer { display: grid; grid-template-columns: 340px 1fr auto; align-items: center; gap: 30px; padding: 20px 28px; border: 2px solid var(--lc); background: var(--lbg); }
+  .layer.ctx, .lane.ctx, .qcard.ctx, .loss.ctx { --lc: var(--ctx); --lbg: var(--ctx-bg); --lsoft: var(--ctx-soft); }
+  .layer.run, .lane.run, .qcard.run, .loss.run { --lc: var(--run); --lbg: var(--run-bg); --lsoft: var(--run-soft); }
+  .layer.ctl, .lane.ctl, .qcard.ctl, .loss.ctl { --lc: var(--ctl); --lbg: var(--ctl-bg); --lsoft: var(--ctl-soft); }
+  .layer.fab, .loss.fab { --lc: var(--fab); --lbg: var(--fab-bg); --lsoft: var(--fab-soft); }
+  .layer .lnum { font-family: var(--mono); font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--lc); margin-bottom: 6px; }
+  .layer .lname { font: 800 34px/1 var(--disp); text-transform: uppercase; letter-spacing: -.03em; }
+  .layer .lq { font-size: 24px; font-weight: 600; margin-bottom: 12px; }
+  .layer .lchips span { display: inline-block; font-family: var(--mono); font-size: 14px; border: 1px dashed var(--lc); padding: 4px 9px; margin: 0 8px 4px 0; background: rgba(255,255,255,.55); }
+  .layer .leps { display: flex; gap: 8px; }
+  .layer .leps span { font-family: var(--mono); font-size: 15px; border: 1.5px solid var(--lc); color: var(--lc); padding: 6px 9px; background: #fff; }
+
+  /* 10 · swimlanes */
+  .lanes { position: relative; width: 1620px; height: 525px; }
+  .lane { position: absolute; left: 0; right: 0; height: 165px; background: var(--lbg); border: 1px solid var(--lsoft); }
+  .lane .lab { position: absolute; left: 0; top: 0; bottom: 0; width: 130px; padding: 16px; border-right: 1px solid var(--lsoft); font: 800 19px/1.05 var(--disp); text-transform: uppercase; color: var(--lc); }
+  .lane .lab span { display: block; font-family: var(--mono); font-size: 13px; font-weight: 500; margin-bottom: 8px; }
+  .lanes-svg { position: absolute; inset: 0; z-index: 1; }
+  .qcard { position: absolute; width: 215px; height: 140px; background: #fff; border: 1.5px solid var(--lc); padding: 12px 14px; font-size: 15px; line-height: 1.35; z-index: 2; }
+  .qcard .k { font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: .1em; color: var(--lc); text-transform: uppercase; margin-bottom: 6px; }
+  .qcard .m { font-family: var(--mono); font-size: 12.5px; color: var(--dim); margin-top: 5px; }
+  .qcard code { font-family: var(--mono); font-size: 13.5px; font-weight: 700; }
+  .qcard ul { list-style: none; font-size: 13.5px; line-height: 1.3; }
+  .qcard li { padding-left: 12px; position: relative; margin-bottom: 4px; }
+  .qcard li::before { content: '·'; position: absolute; left: 0; font-weight: 700; color: var(--lc); }
+  .qcard s { text-decoration-color: var(--ctl); text-decoration-thickness: 2px; color: var(--dim); }
+
+  /* 11 · loss cards */
+  .loss { border: 1px solid var(--line); border-top: 6px solid var(--lc); background: var(--card); padding: 26px 24px; display: flex; flex-direction: column; }
+  .loss .lk { font-family: var(--mono); font-size: 14px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--lc); }
+  .loss .ls { font: 800 42px/1 var(--disp); text-transform: uppercase; letter-spacing: -.03em; margin: 16px 0 14px; }
+  .loss p { font-size: 24px; line-height: 1.45; color: var(--dim); }
+  .loss .leps { margin-top: auto; padding-top: 18px; display: flex; gap: 8px; }
+  .loss .leps span { font-family: var(--mono); font-size: 14px; border: 1.5px solid var(--lc); color: var(--lc); padding: 4px 8px; background: #fff; }
+
+  /* 14 · close */
+  .cta { border: 2px solid var(--ink); background: var(--hl); padding: 22px 26px; }
+  .cta .k { font-family: var(--mono); font-size: 14px; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 8px; }
+  .cta .t { font-size: 32px; font-weight: 600; line-height: 1.3; }
+  .bridge { background: var(--dark); color: #f2f0e8; padding: 30px 30px 28px; display: flex; flex-direction: column; gap: 18px; }
+  .bridge q { font-size: 25px; line-height: 1.4; quotes: '“' '”'; }
+  .bridge .next { border-top: 1px solid rgba(255,255,255,.14); padding-top: 18px; }
+  .bridge .next .m { font-family: var(--mono); font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: #8d8a80; margin-bottom: 10px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- ═════════ 01 · CAPA / HOOK ═════════ -->
+<section class="slide bg-hatch" data-title="Capa">
+  <div class="content" style="flex-direction: row; align-items: center; gap: 70px;">
+    <div style="flex: 1;">
+      <div class="kicker rv">[ EP 01 · O piloto · Série Engenharia Agêntica ]</div>
+      <h1 class="disp rv" style="--d:1; font-size: 126px; margin: 26px 0 18px;">O que é<br><span class="hl">engenharia<br>agêntica?</span></h1>
+      <div class="rv" style="--d:2; font: 700 44px/1 var(--disp); letter-spacing: -.03em; color: var(--ctl);">(99% explica errado)</div>
+      <p class="lead rv" style="--d:3; max-width: 880px; margin-top: 30px;">Você já ouviu esse termo mil vezes esse ano. Se eu perguntar o que é exatamente, você trava. Em 12 minutos você entende. E no fim eu te mostro <b>como um agente erra em silêncio</b>, e o que impede isso.</p>
+      <div class="rv" style="--d:4; display: flex; gap: 10px; margin-top: 30px;">
+        <span class="lchip ctx">Context Engine</span><span class="lchip run">Agent Runtime</span><span class="lchip ctl">Control Plane</span><span class="lchip fab">Software Fabric</span>
+      </div>
+    </div>
+    <div class="tiles-wrap rv" style="--d:3;">
+      <i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i>
+      <div class="tiles">
+        <div class="tile"><div class="n">4</div><div class="l">degraus até<br>a disciplina</div></div>
+        <div class="tile"><div class="n">6</div><div class="l">disciplinas em<br>volta do modelo</div></div>
+        <div class="tile"><div class="n">4</div><div class="l">camadas de um<br>sistema agêntico</div></div>
+        <div class="tile"><div class="n">1</div><div class="l">sistema real,<br>camada por camada</div></div>
+        <div class="tile"><div class="n">6</div><div class="l">passos de uma<br>pergunta real</div></div>
+        <div class="tile y"><div class="n">1</div><div class="l">erro que<br>ninguém vê</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ 02 · O PROBLEMA ═════════ -->
+<section class="slide dark" data-title="O problema">
+  <div class="content" style="justify-content: center;">
+    <div class="kicker rv">[ O problema · todo mundo fala, ninguém define ]</div>
+    <div style="display: flex; align-items: center; gap: 80px; margin-top: 24px;">
+      <div class="rv" style="--d:1;">
+        <div class="disp" style="font-size: 300px; line-height: .84;"><span class="hl">99%</span></div>
+        <div class="disp" style="font-size: 88px; margin-top: 14px;">explica errado.</div>
+      </div>
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 18px;">
+        <div class="wrong rv" style="--d:2;">“É usar o Cursor.”</div>
+        <div class="wrong rv" style="--d:3;">“É prompt avançado.”</div>
+        <div class="wrong rv" style="--d:4;">“É deixar a IA programar.”</div>
+        <p class="rv" style="--d:5; font-size: 28px; line-height: 1.4; margin-top: 12px; color: #cfccc2;">Não é ferramenta. Não é frase mágica. <span class="hl">E não é vibe coding com etapas extras.</span></p>
+      </div>
+    </div>
+    <div class="kicker rv" style="--d:6; margin-top: 60px;">A definição de verdade é por eliminação → sobe a escada</div>
+  </div>
+</section>
+
+<!-- ═════════ 03 · DADO NA TELA ═════════ -->
+<section class="slide bg-grid" data-title="Dado na tela">
+  <div class="content" style="justify-content: center;">
+    <div class="kicker rv">[ Dado na tela · por que isso importa agora ]</div>
+    <h2 class="disp h1 rv" style="--d:1; font-size: 76px;">Na Anthropic, a IA já escreve<br><span class="hl">70–90% do código.</span></h2>
+    <div class="rv" style="--d:2; margin-top: 34px;">
+      <div class="share">
+        <div class="seg ai" style="width: 70%;">escrito por IA · no mínimo</div>
+        <div class="seg range" style="width: 20%;">até 90%</div>
+        <div class="seg" style="width: 10%;"></div>
+      </div>
+      <div class="ticks"><span style="left: 0; transform: none;">0%</span><span style="left: 70%;">70%</span><span style="left: 90%;">90%</span><span style="left: 100%; transform: translateX(-100%);">100%</span></div>
+      <div class="kicker" style="margin-top: 22px; letter-spacing: .18em;">Fonte · Fortune · 2026-01-29</div>
+    </div>
+    <div class="callout rv" style="--d:3; margin-top: 70px;">
+      <span class="tag">A pergunta</span>
+      <span>Se a máquina escreve o código, <em>o que sobra pra engenharia?</em> Tudo o que fica em volta dela.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ 04 · A ESCADA ═════════ -->
+<section class="slide bg-hatch" data-title="A escada">
+  <div class="content">
+    <div class="kicker rv">[ A escada · definição por eliminação ]</div>
+    <h2 class="disp h1 rv" style="--d:1; font-size: 58px;">Quatro degraus. <span class="hl">Três são técnicas. O último é a disciplina.</span></h2>
+    <div class="ladder">
+      <div class="rung r1 rv" style="--d:2;">
+        <span class="here">Você tá aqui?</span>
+        <span class="num">Degrau 1</span>
+        <div class="name">Prompt<br>Engineering</div>
+        <div class="what">Você conversa com o modelo e torce pra ele entender. Cada pedido começa do zero.</div>
+        <div class="verdict">→ A frase certa</div>
+      </div>
+      <div class="lad-arrow rv" style="--d:3;">↗</div>
+      <div class="rung r2 rv" style="--d:3;">
+        <span class="num">Degrau 2</span>
+        <div class="name">Context<br>Engineering</div>
+        <div class="what">Specs, regras, exemplos, docs. Você monta o mundo que o modelo enxerga antes de pedir qualquer coisa.</div>
+        <div class="verdict">→ A informação certa</div>
+      </div>
+      <div class="lad-arrow rv" style="--d:4;">↗</div>
+      <div class="rung r3 rv" style="--d:4;">
+        <span class="num">Degrau 3</span>
+        <div class="name">Harness<br>Engineering</div>
+        <div class="what">Ferramentas, skills, permissões e gates de verificação. A máquina ganha mãos, freios e um ambiente pra trabalhar.</div>
+        <div class="verdict">→ O sistema certo</div>
+      </div>
+      <div class="lad-arrow rv" style="--d:5;">↗</div>
+      <div class="rung r4 rv" style="--d:5;">
+        <span class="num">Degrau 4</span>
+        <div class="name">Engenharia<br>Agêntica</div>
+        <div class="what">Prompt + contexto + harness rodando num <b>loop</b> autônomo, com um <b>eval</b> que prova cada entrega. Specs entram, trabalho verificado sai, <b>sem você no meio.</b></div>
+        <div class="verdict">→ A disciplina · onde a série mora</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ 05 · VIBE vs AGÊNTICA ═════════ -->
+<section class="slide" data-title="Teste de fogo">
+  <div class="content" style="justify-content: center;">
+    <div class="kicker rv">[ O teste de fogo · vibe coding vs engenharia agêntica ]</div>
+    <h2 class="disp h1 rv" style="--d:1;">Mesma IA. <span class="hl">Jogos completamente diferentes.</span></h2>
+    <div class="vs rv" style="--d:2; margin-top: 10px;">
+      <div class="vs-panel"></div>
+      <div class="vs-h"></div>
+      <div class="vs-h vibe"><span class="k">O piso</span><span class="t">Vibe coding</span></div>
+      <div class="vs-h ag"><span class="k">O teto</span><span class="t">Engenharia agêntica</span></div>
+      <div class="vs-d"><b>1</b>Fonte da verdade</div><div class="vs-v"><i class="x">✕</i>O chat de ontem, que você já perdeu.</div><div class="vs-a"><i class="ok">✓</i>Spec versionada no git, junto com o código.</div>
+      <div class="vs-d"><b>2</b>Verificação</div><div class="vs-v"><i class="x">✕</i>Olhômetro: “parece que funcionou”.</div><div class="vs-a"><i class="ok">✓</i>Gate que roda toda vez: teste, lint, reconciliação.</div>
+      <div class="vs-d"><b>3</b>Reprodutibilidade</div><div class="vs-v"><i class="x">✕</i>Torcer pra sair igual na segunda tentativa.</div><div class="vs-a"><i class="ok">✓</i>Mesma spec, mesmo resultado, em qualquer engine.</div>
+      <div class="vs-d"><b>4</b>Quem segura o risco</div><div class="vs-v"><i class="x">✕</i>Você, revisando linha por linha, pra sempre.</div><div class="vs-a"><i class="ok">✓</i>O sistema, por desenho: o gate revisa tudo.</div>
+    </div>
+    <div class="callout rv" style="--d:3; margin-top: 60px;">
+      <span class="tag red">O soco</span>
+      <span>Se você só tem o modelo + um prompt, você tá fazendo <em>vibe coding com etapas extras.</em></span>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ 06 · KARPATHY ═════════ -->
+<section class="slide bg-hatch" data-title="Por que agora">
+  <div class="content" style="justify-content: center;">
+    <div class="kicker rv">[ Por que agora · Andrej Karpathy · fev/2026 ]</div>
+    <div style="display: flex; gap: 80px; align-items: center; margin-top: 40px;">
+      <div style="flex: 1;">
+        <div class="quote rv" style="--d:1;">
+          <span class="qm">“</span>
+          <div class="disp" style="font-size: 82px;">Vibe coding levanta o piso.</div>
+          <div class="disp" style="font-size: 82px; margin-top: 10px;"><span class="hl">Engenharia agêntica levanta o teto.</span></div>
+        </div>
+        <div class="rv" style="--d:2; font-family: var(--mono); font-size: 17px; line-height: 1.6; color: var(--dim); margin-top: 30px;">“vibe coding raises the floor, agentic engineering raises the ceiling”<br>Andrej Karpathy · X · fev/2026 · via Business Insider</div>
+        <p class="lead rv" style="--d:3; margin-top: 30px; max-width: 980px;">A habilidade escassa deixou de ser <b>escrever código</b>. Passou a ser <b>desenhar o sistema que faz a IA produzir trabalho confiável.</b></p>
+      </div>
+      <svg class="rv" style="--d:2;" width="520" height="580" viewBox="0 0 520 580" aria-label="O piso e o teto sobem">
+        <defs>
+          <linearGradient id="k6up1" gradientUnits="userSpaceOnUse" x1="0" y1="172" x2="0" y2="74"><stop offset="0" stop-color="#c99a2e" stop-opacity="0"/><stop offset="1" stop-color="#c99a2e"/></linearGradient>
+          <linearGradient id="k6up2" gradientUnits="userSpaceOnUse" x1="0" y1="524" x2="0" y2="430"><stop offset="0" stop-color="#c99a2e" stop-opacity="0"/><stop offset="1" stop-color="#c99a2e"/></linearGradient>
+          <linearGradient id="k6floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1a17" stop-opacity=".10"/><stop offset="1" stop-color="#1b1a17" stop-opacity="0"/></linearGradient>
+          <filter id="k6glow" filterUnits="userSpaceOnUse" x="0" y="0" width="520" height="580"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <text x="20" y="34" class="m b" font-size="14" letter-spacing="2" fill="#1b1a17">TETO · ENGENHARIA AGÊNTICA</text>
+        <line x1="20" x2="500" y1="64" y2="64" stroke="#1b1a17" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="20" cy="64" r="5" fill="#1b1a17"/><circle cx="500" cy="64" r="5" fill="#1b1a17"/>
+        <text x="20" y="104" font-size="20" fill="#1b1a17">poucos constroem algo confiável</text>
+        <line x1="20" x2="500" y1="172" y2="172" stroke="#a19e95" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="0 9"/>
+        <text x="20" y="200" class="m" font-size="12" fill="#8d8a80">teto de antes</text>
+        <path d="M385,168 V76" stroke="url(#k6up1)" stroke-width="2.5" stroke-linecap="round" fill="none"/><path d="M377,84 L385,74 L393,84" stroke="#c99a2e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle r="3.5" fill="#fff4cf" stroke="#e0b443" stroke-width="1.5" filter="url(#k6glow)" opacity="0"><animateMotion dur="2.2s" begin="0s" repeatCount="indefinite" path="M385,168 V80"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.85;1" dur="2.2s" begin="0s" repeatCount="indefinite"/></circle><path d="M430,168 V76" stroke="url(#k6up1)" stroke-width="2.5" stroke-linecap="round" fill="none"/><path d="M422,84 L430,74 L438,84" stroke="#c99a2e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle r="3.5" fill="#fff4cf" stroke="#e0b443" stroke-width="1.5" filter="url(#k6glow)" opacity="0"><animateMotion dur="2.2s" begin="0.7s" repeatCount="indefinite" path="M430,168 V80"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.85;1" dur="2.2s" begin="0.7s" repeatCount="indefinite"/></circle><path d="M475,168 V76" stroke="url(#k6up1)" stroke-width="2.5" stroke-linecap="round" fill="none"/><path d="M467,84 L475,74 L483,84" stroke="#c99a2e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle r="3.5" fill="#fff4cf" stroke="#e0b443" stroke-width="1.5" filter="url(#k6glow)" opacity="0"><animateMotion dur="2.2s" begin="1.4s" repeatCount="indefinite" path="M475,168 V80"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.85;1" dur="2.2s" begin="1.4s" repeatCount="indefinite"/></circle>
+
+        <line x1="300" x2="300" y1="222" y2="378" stroke="#a19e95" stroke-width="2" stroke-linecap="round" stroke-dasharray="0 8"/>
+        <path d="M293,229 L300,221 L307,229" stroke="#8d8a80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <path d="M293,371 L300,379 L307,371" stroke="#8d8a80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <rect x="196" y="286" width="208" height="28" rx="14" fill="#ecebe5" stroke="#cfccc2"/>
+        <text x="300" y="305" text-anchor="middle" class="m" font-size="12.5" fill="#6d6b64">o que dá pra construir</text>
+
+        <text x="20" y="402" class="m b" font-size="14" letter-spacing="2" fill="#1b1a17">PISO · VIBE CODING</text>
+        <rect x="20" y="420" width="480" height="140" fill="url(#k6floor)"/>
+        <line x1="20" x2="500" y1="420" y2="420" stroke="#1b1a17" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="20" cy="420" r="5" fill="#1b1a17"/><circle cx="500" cy="420" r="5" fill="#1b1a17"/>
+        <text x="20" y="460" font-size="20" fill="#1b1a17">qualquer um constrói algo</text>
+        <line x1="20" x2="500" y1="524" y2="524" stroke="#a19e95" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="0 9"/>
+        <text x="20" y="552" class="m" font-size="12" fill="#8d8a80">piso de antes</text>
+        <path d="M385,520 V432" stroke="url(#k6up2)" stroke-width="2.5" stroke-linecap="round" fill="none"/><path d="M377,440 L385,430 L393,440" stroke="#c99a2e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle r="3.5" fill="#fff4cf" stroke="#e0b443" stroke-width="1.5" filter="url(#k6glow)" opacity="0"><animateMotion dur="2.2s" begin="0.35s" repeatCount="indefinite" path="M385,520 V436"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.85;1" dur="2.2s" begin="0.35s" repeatCount="indefinite"/></circle><path d="M430,520 V432" stroke="url(#k6up2)" stroke-width="2.5" stroke-linecap="round" fill="none"/><path d="M422,440 L430,430 L438,440" stroke="#c99a2e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle r="3.5" fill="#fff4cf" stroke="#e0b443" stroke-width="1.5" filter="url(#k6glow)" opacity="0"><animateMotion dur="2.2s" begin="1.05s" repeatCount="indefinite" path="M430,520 V436"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.85;1" dur="2.2s" begin="1.05s" repeatCount="indefinite"/></circle><path d="M475,520 V432" stroke="url(#k6up2)" stroke-width="2.5" stroke-linecap="round" fill="none"/><path d="M467,440 L475,430 L483,440" stroke="#c99a2e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle r="3.5" fill="#fff4cf" stroke="#e0b443" stroke-width="1.5" filter="url(#k6glow)" opacity="0"><animateMotion dur="2.2s" begin="1.75s" repeatCount="indefinite" path="M475,520 V436"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.85;1" dur="2.2s" begin="1.75s" repeatCount="indefinite"/></circle>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ 07 · AS 6 DISCIPLINAS ═════════ -->
+<section class="slide bg-grid" data-title="6 disciplinas">
+  <div class="content">
+    <div class="kicker rv">[ O mapa da disciplina · o que você aprende a fazer ]</div>
+    <h2 class="disp h1 rv" style="--d:1; font-size: 56px; margin-bottom: 18px;">O modelo é o miolo. <span class="hl">A prática é o que vai em volta.</span></h2>
+    <div style="display: flex; gap: 60px; align-items: center; flex: 1;">
+      <svg width="640" height="640" viewBox="0 0 660 660" aria-label="Seis disciplinas em volta do modelo">
+        <g stroke="#1b1a17" stroke-opacity=".32" stroke-width="1.3">
+          <circle class="ring" style="animation-delay:.75s" cx="330" cy="330" r="318" fill="#e2e0d8"/>
+          <circle class="ring" style="animation-delay:.63s" cx="330" cy="330" r="276" fill="#e9e7e0"/>
+          <circle class="ring" style="animation-delay:.51s" cx="330" cy="330" r="234" fill="#e2e0d8"/>
+          <circle class="ring" style="animation-delay:.39s" cx="330" cy="330" r="192" fill="#e9e7e0"/>
+          <circle class="ring" style="animation-delay:.27s" cx="330" cy="330" r="150" fill="#e2e0d8"/>
+          <circle class="ring" style="animation-delay:.15s" cx="330" cy="330" r="108" fill="#efeee8"/>
+        </g>
+        <circle class="ring" style="animation-delay:.05s" cx="330" cy="330" r="66" fill="#cddcf7" stroke="#1b1a17" stroke-width="2"/>
+        <g class="d" font-size="17" letter-spacing="1.5" fill="#1b1a17" text-anchor="middle">
+          <text x="330" y="39">GRAPH</text>
+          <text x="330" y="81">EVAL</text>
+          <text x="330" y="123">LOOP</text>
+          <text x="330" y="165">HARNESS</text>
+          <text x="330" y="207">CONTEXT</text>
+          <text x="330" y="249">PROMPT</text>
+        </g>
+        <g class="m" font-size="12.5" font-style="italic" fill="#6d6b64" text-anchor="middle">
+          <text x="330" y="421">o pedido</text>
+          <text x="330" y="463">o mundo</text>
+          <text x="330" y="505">o sistema</text>
+          <text x="330" y="547">o motor</text>
+          <text x="330" y="589">o gate</text>
+          <text x="330" y="631">a linguagem comum</text>
+        </g>
+        <text x="330" y="334" text-anchor="middle" class="d" font-size="24" fill="#1b1a17">MODELO</text>
+        <text x="330" y="354" text-anchor="middle" class="m" font-size="11" fill="#1b1a17">sem estado</text>
+      </svg>
+      <div style="flex: 1;">
+        <div class="dl">
+          <div class="dr head rv" style="--d:1;"><span>Disciplina</span><span>O que é</span><span style="text-align: right;">Episódios</span></div>
+          <div class="dr model rv" style="--d:2;"><div class="dn">Model</div><div class="dw">o miolo; você troca amanhã</div><div class="de"><span>04</span></div></div>
+          <div class="dr rv" style="--d:3;"><div class="dn">Prompt</div><div class="dw">a frase certa; necessário e insuficiente</div><div class="de"><span>01</span><span>02</span></div></div>
+          <div class="dr rv" style="--d:4;"><div class="dn">Context</div><div class="dw">a informação certa na janela</div><div class="de"><span>02</span><span>07</span><span>11</span><span>13</span></div></div>
+          <div class="dr rv" style="--d:5;"><div class="dn">Harness</div><div class="dw">o sistema em volta do modelo</div><div class="de"><span>04</span><span>06</span><span>07</span><span>08</span><span>10</span><span>11</span></div></div>
+          <div class="dr rv" style="--d:6;"><div class="dn">Loop</div><div class="dw">o motor que repete</div><div class="de"><span>05</span><span>06</span><span>08</span><span>12</span><span>13</span><span>14</span></div></div>
+          <div class="dr rv" style="--d:7;"><div class="dn">Eval</div><div class="dw">o gate que sabe dizer não</div><div class="de"><span>03</span><span>08</span><span>09</span><span>12</span><span>13</span><span>15</span></div></div>
+          <div class="dr rv" style="--d:8;"><div class="dn">Graph</div><div class="dw">o significado comum: entidades, regras, procedência</div><div class="de"><span>07</span><span>10</span><span>15</span></div></div>
+        </div>
+        <div class="kicker rv" style="--d:9; margin-top: 22px; letter-spacing: .16em;">Tira uma disciplina, perde uma garantia · cada uma tem episódio</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ 08 · AS 4 CAMADAS ═════════ -->
+<section class="slide" data-title="4 camadas">
+  <div class="content">
+    <div class="kicker rv">[ O mapa do sistema · do que um sistema agêntico é feito ]</div>
+    <h2 class="disp h1 rv" style="--d:1; margin-bottom: 12px;">Quatro camadas. <span class="hl">Cada uma tem episódio.</span></h2>
+    <p class="lead rv" style="--d:2; font-size: 24px; margin-bottom: 26px;">As disciplinas dizem <b>o que você aprende a fazer</b>. As camadas dizem <b>do que o sistema é feito</b>.</p>
+    <div class="layers">
+      <div class="layer fab" data-step="4">
+        <div><div class="lnum">04 · Conecta</div><div class="lname">Agentic Software Fabric</div></div>
+        <div><div class="lq">Como dezenas de agentes, tools e modelos se conectam na empresa.</div><div class="lchips"><span>registro de agentes</span><span>gateway MCP / A2A</span><span>identidade por agente</span><span>frota</span></div></div>
+        <div class="leps"><span>10</span><span>14</span><span>15</span></div>
+      </div>
+      <div class="layer ctl" data-step="3">
+        <div><div class="lnum">03 · Governa</div><div class="lname">Control Plane</div></div>
+        <div><div class="lq">Quem autoriza o que o agente faz, quem vê o que aconteceu e quanto custou.</div><div class="lchips"><span>gates</span><span>permissões · hooks</span><span>traces</span><span>evals</span><span>custo · budget</span></div></div>
+        <div class="leps"><span>03</span><span>08</span><span>09</span><span>12</span><span>13</span></div>
+      </div>
+      <div class="layer run" data-step="2">
+        <div><div class="lnum">02 · Executa</div><div class="lname">Agent Runtime</div></div>
+        <div><div class="lq">Onde e como o loop roda: isolamento, estado, duração e retomada.</div><div class="lchips"><span>agent loop</span><span>Agent SDK</span><span>sandbox · microVM</span><span>execução durável</span></div></div>
+        <div class="leps"><span>04</span><span>05</span><span>06</span><span>14</span></div>
+      </div>
+      <div class="layer ctx" data-step="1">
+        <div><div class="lnum">01 · Sabe</div><div class="lname">Context Engine</div></div>
+        <div><div class="lq">A informação certa na janela, na hora certa.</div><div class="lchips"><span>specs</span><span>MCP</span><span>skills</span><span>memória</span><span>AGENTS.md</span></div></div>
+        <div class="leps"><span>02</span><span>07</span><span>11</span><span>13</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ 09 · UM SISTEMA DE VERDADE (architecture.png) ═════════ -->
+<section class="slide bg-grid" data-title="Sistema real">
+  <div class="content">
+    <div style="display: flex; justify-content: space-between; align-items: baseline;">
+      <div class="kicker rv">[ Caso Orbisa · tudo roda em docker compose ]</div>
+      <div class="rv" style="font-family: var(--mono); font-size: 13px; color: var(--dim);">Orbisa, Brisklane e Helix são fictícios · repo ws-5-langfuse-observability</div>
+    </div>
+    <h2 class="disp rv" style="--d:1; font-size: 56px; margin: 12px 0 18px;">Quatro camadas num <span class="hl">sistema de verdade.</span></h2>
+    <svg class="rv" style="--d:2;" width="1620" height="751" viewBox="0 0 1640 760" aria-label="Arquitetura: fontes, Helix context engine, Ask Orbisa agent runtime, Langfuse control plane">
+      <defs>
+        <filter id="g9glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="1680" height="800"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="m9" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M3,1.5 L9.5,6 L3,10.5" fill="none" stroke="#c99a2e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></marker>
+      </defs>
+
+      <!-- FONTES -->
+      <g>
+        <rect x="0" y="0" width="210" height="430" rx="6" fill="#f6f5f0" stroke="#bdbab0"/>
+        <text x="18" y="34" class="d" font-size="20" fill="#1b1a17">FONTES</text>
+        <text x="18" y="54" class="m" font-size="12" fill="#6d6b64">7 sistemas · 64 arquivos</text>
+        <g font-size="16" fill="#1b1a17" font-weight="700">
+          <text x="18" y="84">Slack</text><text x="18" y="128">Confluence</text><text x="18" y="172">Notion</text><text x="18" y="216">Drive</text><text x="18" y="260">HubSpot</text><text x="18" y="304">Zendesk</text><text x="18" y="348">Gong</text>
+        </g>
+        <g class="m" font-size="11.5" fill="#6d6b64">
+          <text x="18" y="102">decisões · JSON</text><text x="18" y="146">políticas · HTML</text><text x="18" y="190">handbook · Markdown</text><text x="18" y="234">contratos · PDF</text><text x="18" y="278">clientes, deals · CSV</text><text x="18" y="322">tickets · export</text><text x="18" y="366">calls · JSON</text>
+        </g>
+        <text x="18" y="400" class="m b" font-size="12" fill="#3b7ff2">helix-ingest</text>
+        <text x="18" y="418" class="m" font-size="11.5" fill="#6d6b64">64 arquivos → 67 episódios</text>
+        <path class="halo" d="M214,215 H262" stroke="#f3d27a" stroke-opacity=".45" stroke-width="9" stroke-linecap="round" fill="none" filter="url(#g9glow)"/><path d="M214,215 H262" stroke="#c99a2e" stroke-width="2.6" stroke-linecap="round" fill="none" marker-end="url(#m9)"/><circle r="4" fill="#fff4cf" stroke="#e0b443" stroke-width="1.5" filter="url(#g9glow)" opacity="0"><animateMotion dur="1.4s" begin="0.0s" repeatCount="indefinite" path="M214,215 H262"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.85;1" dur="1.4s" begin="0.0s" repeatCount="indefinite"/></circle>
+      </g>
+
+      <!-- 01 CONTEXT ENGINE · HELIX -->
+      <g>
+        <rect x="270" y="0" width="700" height="430" rx="6" fill="#e6eefc" stroke="#3b7ff2" stroke-width="1.5"/>
+        <rect x="290" y="18" width="38" height="26" rx="3" fill="#3b7ff2"/>
+        <text x="309" y="36" text-anchor="middle" class="m b" font-size="13" fill="#fff">01</text>
+        <text x="340" y="39" class="d" font-size="23" fill="#1b1a17">CONTEXT ENGINE · Helix</text>
+        <text x="950" y="36" text-anchor="end" class="m" font-size="12" fill="#6d6b64">106 entidades · 367 fatos</text>
+
+        <g>
+          <rect x="290" y="66" width="156" height="150" rx="5" fill="#fbfcff" stroke="#a9c4f5"/>
+          <rect x="458" y="66" width="156" height="150" rx="5" fill="#fbfcff" stroke="#a9c4f5"/>
+          <rect x="626" y="66" width="156" height="150" rx="5" fill="#fbfcff" stroke="#3b7ff2" stroke-width="2.5"/>
+          <rect x="794" y="66" width="156" height="150" rx="5" fill="#fbfcff" stroke="#a9c4f5"/>
+          <g class="m" font-size="11" fill="#3b7ff2">
+            <text x="302" y="88">1 · INGESTÃO</text><text x="470" y="88">2 · ONTOLOGIA</text><text x="638" y="88">3 · GRAFO</text><text x="806" y="88">4 · BUSCA</text>
+          </g>
+          <g class="d" font-size="18" fill="#1b1a17">
+            <text x="302" y="117">Extrai fatos</text><text x="470" y="117">8 entidades</text><text x="638" y="117">Fato com data</text><text x="806" y="117">Híbrida</text>
+          </g>
+          <g font-size="13.5" fill="#6d6b64">
+            <text x="302" y="144">Um parser por</text><text x="302" y="163">sistema de origem.</text>
+            <text x="470" y="144">cliente, pessoa,</text><text x="470" y="163">time, política,</text><text x="470" y="182">contrato, plano…</text>
+            <text x="638" y="144" fill="#1b1a17">válido de → até.</text><text x="638" y="163" fill="#1b1a17">O velho é fechado,</text><text x="638" y="182" fill="#1b1a17">não apagado.</text>
+            <text x="806" y="144">palavra + vetor,</text><text x="806" y="163">fundidos (RRF) e</text><text x="806" y="182">filtrados pela data</text>
+          </g>
+          <g class="m" font-size="11" fill="#6d6b64">
+            <text x="302" y="204">Claude Haiku 5.5</text><text x="470" y="204">Pydantic</text><text x="638" y="204">Graphiti · Neo4j</text><text x="806" y="204">as-of</text>
+          </g>
+          <g stroke="#c99a2e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" filter="url(#g9glow)">
+            <path d="M449,134 L455,141 L449,148"/><path d="M617,134 L623,141 L617,148"/><path d="M785,134 L791,141 L785,148"/>
+          </g>
+        </g>
+
+        <text x="290" y="262" class="m b" font-size="11.5" fill="#3b7ff2">4 TOOLS EXPOSTAS VIA MCP</text>
+        <g>
+          <rect x="290" y="274" width="215" height="58" rx="4" fill="#fff" stroke="#3b7ff2" stroke-dasharray="4 3"/>
+          <rect x="515" y="274" width="215" height="58" rx="4" fill="#fff" stroke="#3b7ff2" stroke-dasharray="4 3"/>
+          <rect x="290" y="342" width="215" height="58" rx="4" fill="#fff" stroke="#3b7ff2" stroke-dasharray="4 3"/>
+          <rect x="515" y="342" width="215" height="58" rx="4" fill="#fff" stroke="#3b7ff2" stroke-dasharray="4 3"/>
+          <g class="m b" font-size="14" fill="#1b1a17">
+            <text x="302" y="298">search_context</text><text x="527" y="298">find_entities</text><text x="302" y="366">read_source</text><text x="527" y="366">list_sources</text>
+          </g>
+          <g font-size="13" fill="#6d6b64">
+            <text x="302" y="318">fatos + fontes numa data</text><text x="527" y="318">clientes, pessoas, políticas</text><text x="302" y="386">o documento original</text><text x="527" y="386">todo documento, por sistema</text>
+          </g>
+        </g>
+        <rect x="750" y="240" width="200" height="170" rx="5" fill="#3b7ff2"/>
+        <text x="766" y="264" class="m" font-size="11" fill="#dbe7fd">ENTREGA</text>
+        <text x="766" y="298" class="d" font-size="25" fill="#fff">helix-mcp</text>
+        <text x="766" y="330" font-size="14" fill="#fff">MCP Python SDK</text>
+        <text x="766" y="350" font-size="14" fill="#fff">streamable HTTP</text>
+        <text x="766" y="390" class="m" font-size="13" fill="#dbe7fd">:8765/mcp</text>
+      </g>
+
+      <!-- 02 AGENT RUNTIME · ASK ORBISA + MCP wire -->
+      <g data-step="2">
+        <rect x="1080" y="0" width="560" height="430" rx="6" fill="#e4f3ea" stroke="#1f9a52" stroke-width="1.5"/>
+        <rect x="1100" y="18" width="38" height="26" rx="3" fill="#1f9a52"/>
+        <text x="1119" y="36" text-anchor="middle" class="m b" font-size="13" fill="#fff">02</text>
+        <text x="1150" y="39" class="d" font-size="23" fill="#1b1a17">AGENT RUNTIME · Ask Orbisa</text>
+        <text x="1620" y="36" text-anchor="end" class="m" font-size="12" fill="#6d6b64">src/clients/agent</text>
+
+        <rect x="1100" y="66" width="520" height="106" rx="5" fill="#fbfefc" stroke="#9fd3b2"/>
+        <text x="1116" y="88" class="m b" font-size="11" fill="#1f9a52">PERGUNTA · make ask Q=Q01</text>
+        <text x="1116" y="116" font-size="17" font-style="italic" fill="#1b1a17">“A Orion pede reembolso 45 dias depois de renovar.</text>
+        <text x="1116" y="138" font-size="17" font-style="italic" fill="#1b1a17">Tem direito? E quem tem que aprovar?”</text>
+        <text x="1116" y="161" class="m" font-size="12" fill="#6d6b64">as-of 2026-09-29</text>
+        <path class="halo" d="M1360,175 V192" stroke="#f3d27a" stroke-opacity=".45" stroke-width="9" stroke-linecap="round" fill="none" filter="url(#g9glow)"/><path d="M1360,175 V192" stroke="#c99a2e" stroke-width="2.6" stroke-linecap="round" fill="none" marker-end="url(#m9)"/>
+
+        <rect x="1100" y="196" width="520" height="126" rx="5" fill="#fff" stroke="#1f9a52" stroke-width="2.5"/>
+        <text x="1116" y="218" class="m b" font-size="11" fill="#1f9a52">CLAUDE AGENT SDK</text>
+        <text x="1116" y="250" class="d" font-size="25" fill="#1b1a17">Claude Opus 5.5</text>
+        <text x="1116" y="276" font-size="14.5" fill="#1b1a17">Roda o Claude Code CLI. Só usa tools mcp__helix__*.</text>
+        <text x="1116" y="296" font-size="14.5" fill="#1b1a17">Busca várias vezes, lê o contrato, confere as datas.</text>
+        <text x="1116" y="314" class="m" font-size="12" fill="#6d6b64">system prompt · máx. 15 turnos</text>
+        <path class="halo" d="M1360,325 V340" stroke="#f3d27a" stroke-opacity=".45" stroke-width="9" stroke-linecap="round" fill="none" filter="url(#g9glow)"/><path d="M1360,325 V340" stroke="#c99a2e" stroke-width="2.6" stroke-linecap="round" fill="none" marker-end="url(#m9)"/>
+
+        <rect x="1100" y="344" width="520" height="70" rx="5" fill="#fbfefc" stroke="#9fd3b2"/>
+        <text x="1116" y="366" class="m b" font-size="11" fill="#1f9a52">RESPOSTA</text>
+        <text x="1116" y="394" font-size="16" font-weight="700" fill="#1b1a17">Com fontes: motivo, datas, números e linha Sources:</text>
+
+        <path class="halo" d="M1096,262 H958" stroke="#f3d27a" stroke-opacity=".45" stroke-width="9" stroke-linecap="round" fill="none" filter="url(#g9glow)"/><path d="M1096,262 H958" stroke="#c99a2e" stroke-width="2.6" stroke-linecap="round" fill="none" marker-end="url(#m9)"/><circle r="4" fill="#fff4cf" stroke="#e0b443" stroke-width="1.5" filter="url(#g9glow)" opacity="0"><animateMotion dur="1.5s" begin="0s" repeatCount="indefinite" path="M1096,262 H958"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.85;1" dur="1.5s" begin="0s" repeatCount="indefinite"/></circle>
+        <path class="halo" d="M954,298 H1092" stroke="#f3d27a" stroke-opacity=".45" stroke-width="9" stroke-linecap="round" fill="none" filter="url(#g9glow)"/><path d="M954,298 H1092" stroke="#c99a2e" stroke-width="2.6" stroke-linecap="round" fill="none" marker-end="url(#m9)"/><circle r="4" fill="#fff4cf" stroke="#e0b443" stroke-width="1.5" filter="url(#g9glow)" opacity="0"><animateMotion dur="1.5s" begin="0.75s" repeatCount="indefinite" path="M954,298 H1092"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.85;1" dur="1.5s" begin="0.75s" repeatCount="indefinite"/></circle>
+        <text x="1025" y="250" text-anchor="middle" class="m b" font-size="14" fill="#8b5a2b">MCP</text>
+        <text x="1025" y="322" text-anchor="middle" class="m" font-size="11" fill="#8b5a2b">tool calls</text>
+        <text x="1025" y="338" text-anchor="middle" class="m" font-size="11" fill="#8b5a2b">traceparent</text>
+      </g>
+
+      <!-- 03 CONTROL PLANE · LANGFUSE + telemetry -->
+      <g data-step="3">
+        <path d="M860,434 V486" stroke="#f3d27a" stroke-opacity=".35" stroke-width="7" stroke-linecap="round" fill="none" filter="url(#g9glow)"/><path class="gdots" d="M860,434 V486" stroke="#c99a2e" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0 9" fill="none"/><circle r="3.5" fill="#fff4cf" stroke="#e0b443" stroke-width="1.5" filter="url(#g9glow)" opacity="0"><animateMotion dur="1.6s" begin="0s" repeatCount="indefinite" path="M860,434 V486"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.85;1" dur="1.6s" begin="0s" repeatCount="indefinite"/></circle>
+        <path d="M1240,434 V486" stroke="#f3d27a" stroke-opacity=".35" stroke-width="7" stroke-linecap="round" fill="none" filter="url(#g9glow)"/><path class="gdots" d="M1240,434 V486" stroke="#c99a2e" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0 9" fill="none"/><circle r="3.5" fill="#fff4cf" stroke="#e0b443" stroke-width="1.5" filter="url(#g9glow)" opacity="0"><animateMotion dur="1.6s" begin="0.5s" repeatCount="indefinite" path="M1240,434 V486"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.85;1" dur="1.6s" begin="0.5s" repeatCount="indefinite"/></circle>
+        <path d="M1500,486 V434" stroke="#f3d27a" stroke-opacity=".35" stroke-width="7" stroke-linecap="round" fill="none" filter="url(#g9glow)"/><path class="gdots" d="M1500,486 V434" stroke="#c99a2e" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0 9" fill="none"/><circle r="3.5" fill="#fff4cf" stroke="#e0b443" stroke-width="1.5" filter="url(#g9glow)" opacity="0"><animateMotion dur="1.6s" begin="1.0s" repeatCount="indefinite" path="M1500,486 V434"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.85;1" dur="1.6s" begin="1.0s" repeatCount="indefinite"/></circle>
+        <rect x="745" y="447" width="230" height="26" rx="13" fill="#fff" stroke="#3b7ff2"/>
+        <text x="860" y="465" text-anchor="middle" class="m" font-size="12" fill="#1b1a17">Helix spans · mesmo trace id</text>
+        <rect x="1170" y="447" width="140" height="26" rx="13" fill="#fff" stroke="#1f9a52"/>
+        <text x="1240" y="465" text-anchor="middle" class="m" font-size="12" fill="#1b1a17">OTLP spans ↓</text>
+        <rect x="1410" y="447" width="180" height="26" rx="13" fill="#cddcf7" stroke="#1b1a17"/>
+        <text x="1500" y="465" text-anchor="middle" class="m" font-size="12" fill="#1b1a17">versões de prompt ↑</text>
+
+        <rect x="270" y="490" width="1370" height="270" rx="6" fill="#fbe9e7" stroke="#e2504a" stroke-width="1.5"/>
+        <rect x="290" y="508" width="38" height="26" rx="3" fill="#e2504a"/>
+        <text x="309" y="526" text-anchor="middle" class="m b" font-size="13" fill="#fff">03</text>
+        <text x="340" y="529" class="d" font-size="23" fill="#1b1a17">CONTROL PLANE · Langfuse v4 self-hosted</text>
+        <text x="1620" y="526" text-anchor="end" class="m" font-size="12" fill="#6d6b64">src/observability · o que o time constrói</text>
+
+        <g fill="#fffdfd" stroke="#f2aaa6">
+          <rect x="290" y="548" width="210" height="136" rx="5"/><rect x="514" y="548" width="210" height="136" rx="5"/><rect x="738" y="548" width="210" height="136" rx="5"/>
+          <rect x="962" y="548" width="210" height="136" rx="5"/><rect x="1186" y="548" width="210" height="136" rx="5"/><rect x="1410" y="548" width="210" height="136" rx="5"/>
+        </g>
+        <g class="m" font-size="11" fill="#e2504a">
+          <text x="302" y="570">VER</text><text x="526" y="570">MUDAR COM SEGURANÇA</text><text x="750" y="570">TESTAR</text>
+          <text x="974" y="570">JULGAR</text><text x="1198" y="570">VIGIAR</text><text x="1422" y="570">INVESTIGAR</text>
+        </g>
+        <g class="d" font-size="18" fill="#1b1a17">
+          <text x="302" y="598">Traces e sessões</text><text x="526" y="598">Prompts versionados</text><text x="750" y="598">Datasets</text>
+          <text x="974" y="598">Evaluators</text><text x="1198" y="598">Dashboards e alertas</text><text x="1422" y="598">MCP server · API</text>
+        </g>
+        <g font-size="13.5" fill="#6d6b64">
+          <text x="302" y="624">1 trace por pergunta:</text><text x="302" y="642">agente → modelo → tools,</text><text x="302" y="660">custo e latência.</text>
+          <text x="526" y="624">system prompt e descrição</text><text x="526" y="642">das tools, com labels.</text>
+          <text x="750" y="624" fill="#1b1a17">22 perguntas com gabarito;</text><text x="750" y="642">compara prompts run a run.</text>
+          <text x="974" y="624">código, LLM-as-judge e</text><text x="974" y="642">revisão humana das piores.</text>
+          <text x="1198" y="624">saúde num relance; alerta</text><text x="1198" y="642">quando a qualidade cai.</text>
+          <text x="1422" y="624">um agente lê as falhas</text><text x="1422" y="642">e propõe o conserto.</text>
+        </g>
+        <rect x="290" y="698" width="1330" height="44" rx="4" fill="#fff" stroke="#f2aaa6"/>
+        <g stroke="#f2aaa6"><path d="M511.7,698 V742 M733.3,698 V742 M955,698 V742 M1176.7,698 V742 M1398.3,698 V742"/></g>
+        <g class="m" font-size="12.5" fill="#1b1a17" text-anchor="middle">
+          <text x="400.8" y="725">langfuse-web :3000</text><text x="622.5" y="725">worker</text><text x="844.2" y="725">ClickHouse</text>
+          <text x="1065.8" y="725">Postgres 17</text><text x="1287.5" y="725">Redis 7</text><text x="1509.2" y="725">MinIO :9090</text>
+        </g>
+      </g>
+
+      <!-- 04 SOFTWARE FABRIC · o fio que liga tudo -->
+      <g data-step="4">
+        <rect x="985" y="232" width="80" height="116" rx="8" fill="none" stroke="#8b5a2b" stroke-width="2" stroke-dasharray="6 4"/>
+        <rect x="0" y="490" width="210" height="270" rx="6" fill="#f3e9de" stroke="#8b5a2b" stroke-width="1.5" stroke-dasharray="6 4"/>
+        <rect x="18" y="508" width="38" height="26" rx="3" fill="#8b5a2b"/>
+        <text x="37" y="526" text-anchor="middle" class="m b" font-size="13" fill="#fff">04</text>
+        <text x="18" y="566" class="d" font-size="17" fill="#1b1a17">SOFTWARE FABRIC</text>
+        <g font-size="14" fill="#1b1a17">
+          <text x="18" y="596">Hoje: 1 agente, 1 fio.</text>
+          <text x="18" y="616">MCP + traceparent</text>
+          <text x="18" y="636">+ docker compose.</text>
+          <text x="18" y="666" fill="#6d6b64">Com 10 agentes vira</text>
+          <text x="18" y="686" fill="#6d6b64">registro, gateway</text>
+          <text x="18" y="706" fill="#6d6b64">e identidade.</text>
+        </g>
+        <text x="18" y="740" class="m b" font-size="12" fill="#8b5a2b">EP 10 · EP 15</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<!-- ═════════ 10 · UMA PERGUNTA ATRAVESSANDO AS CAMADAS ═════════ -->
+<section class="slide" data-title="Uma pergunta">
+  <div class="content">
+    <div class="kicker rv">[ Uma pergunta atravessando o sistema · Q01 do gabarito ]</div>
+    <h2 class="disp h1 rv" style="--d:1; font-size: 58px; margin-bottom: 22px;">O que acontece quando <span class="hl">você faz uma pergunta.</span></h2>
+    <div class="lanes rv" style="--d:2;">
+      <div class="lane ctx" style="top: 0;"><div class="lab"><span>01</span>Context<br>engine</div></div>
+      <div class="lane run" style="top: 180px;"><div class="lab"><span>02</span>Agent<br>runtime</div></div>
+      <div class="lane ctl" style="top: 360px;"><div class="lab"><span>03</span>Control<br>plane</div></div>
+
+      <svg class="lanes-svg" width="1620" height="525" viewBox="0 0 1620 525">
+        <defs><filter id="g10glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="1660" height="565"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="m10" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M3,1.5 L9.5,6 L3,10.5" fill="none" stroke="#c99a2e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+        <g data-step="2"><path class="halo" d="M365,262 C381,262 379,82 391,82" stroke="#f3d27a" stroke-opacity=".45" stroke-width="9" stroke-linecap="round" fill="none" filter="url(#g10glow)"/><path d="M365,262 C381,262 379,82 391,82" stroke="#c99a2e" stroke-width="2.6" stroke-linecap="round" fill="none" marker-end="url(#m10)"/><circle r="4" fill="#fff4cf" stroke="#e0b443" stroke-width="1.5" filter="url(#g10glow)" opacity="0"><animateMotion dur="1.3s" begin="0s" repeatCount="indefinite" path="M365,262 C381,262 379,82 391,82"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.85;1" dur="1.3s" begin="0s" repeatCount="indefinite"/></circle></g>
+        <g data-step="3"><path class="halo" d="M610,82 H636" stroke="#f3d27a" stroke-opacity=".45" stroke-width="9" stroke-linecap="round" fill="none" filter="url(#g10glow)"/><path d="M610,82 H636" stroke="#c99a2e" stroke-width="2.6" stroke-linecap="round" fill="none" marker-end="url(#m10)"/><circle r="4" fill="#fff4cf" stroke="#e0b443" stroke-width="1.5" filter="url(#g10glow)" opacity="0"><animateMotion dur="1.3s" begin="0s" repeatCount="indefinite" path="M610,82 H636"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.85;1" dur="1.3s" begin="0s" repeatCount="indefinite"/></circle></g>
+        <g data-step="4"><path class="halo" d="M855,82 C871,82 869,262 881,262" stroke="#f3d27a" stroke-opacity=".45" stroke-width="9" stroke-linecap="round" fill="none" filter="url(#g10glow)"/><path d="M855,82 C871,82 869,262 881,262" stroke="#c99a2e" stroke-width="2.6" stroke-linecap="round" fill="none" marker-end="url(#m10)"/><circle r="4" fill="#fff4cf" stroke="#e0b443" stroke-width="1.5" filter="url(#g10glow)" opacity="0"><animateMotion dur="1.3s" begin="0s" repeatCount="indefinite" path="M855,82 C871,82 869,262 881,262"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.85;1" dur="1.3s" begin="0s" repeatCount="indefinite"/></circle></g>
+        <g data-step="5"><path class="halo" d="M1100,262 H1126" stroke="#f3d27a" stroke-opacity=".45" stroke-width="9" stroke-linecap="round" fill="none" filter="url(#g10glow)"/><path d="M1100,262 H1126" stroke="#c99a2e" stroke-width="2.6" stroke-linecap="round" fill="none" marker-end="url(#m10)"/><circle r="4" fill="#fff4cf" stroke="#e0b443" stroke-width="1.5" filter="url(#g10glow)" opacity="0"><animateMotion dur="1.3s" begin="0s" repeatCount="indefinite" path="M1100,262 H1126"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.85;1" dur="1.3s" begin="0s" repeatCount="indefinite"/></circle></g>
+        <g data-step="6"><path class="halo" d="M1345,262 C1361,262 1359,442 1371,442" stroke="#f3d27a" stroke-opacity=".45" stroke-width="9" stroke-linecap="round" fill="none" filter="url(#g10glow)"/><path d="M1345,262 C1361,262 1359,442 1371,442" stroke="#c99a2e" stroke-width="2.6" stroke-linecap="round" fill="none" marker-end="url(#m10)"/><circle r="4" fill="#fff4cf" stroke="#e0b443" stroke-width="1.5" filter="url(#g10glow)" opacity="0"><animateMotion dur="1.3s" begin="0s" repeatCount="indefinite" path="M1345,262 C1361,262 1359,442 1371,442"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.85;1" dur="1.3s" begin="0s" repeatCount="indefinite"/></circle></g>
+        <g data-step="1"><path d="M257.5,334 V374" stroke="#f3d27a" stroke-opacity=".35" stroke-width="7" stroke-linecap="round" fill="none" filter="url(#g10glow)"/><path class="gdots" d="M257.5,334 V374" stroke="#c99a2e" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0 9" fill="none"/><circle r="3.5" fill="#fff4cf" stroke="#e0b443" stroke-width="1.5" filter="url(#g10glow)" opacity="0"><animateMotion dur="2.0s" begin="0.2s" repeatCount="indefinite" path="M257.5,334 V374"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.85;1" dur="2.0s" begin="0.2s" repeatCount="indefinite"/></circle><rect x="150" y="376" width="215" height="17" fill="#e2504a"/><text x="158" y="389" class="m" font-size="11.5" fill="#fff">span 1 · pergunta</text></g>
+        <g data-step="2"><path d="M502.5,154 V398" stroke="#f3d27a" stroke-opacity=".35" stroke-width="7" stroke-linecap="round" fill="none" filter="url(#g10glow)"/><path class="gdots" d="M502.5,154 V398" stroke="#c99a2e" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0 9" fill="none"/><circle r="3.5" fill="#fff4cf" stroke="#e0b443" stroke-width="1.5" filter="url(#g10glow)" opacity="0"><animateMotion dur="2.0s" begin="0.4s" repeatCount="indefinite" path="M502.5,154 V398"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.85;1" dur="2.0s" begin="0.4s" repeatCount="indefinite"/></circle><rect x="395" y="400" width="215" height="17" fill="#e2504a"/><text x="403" y="413" class="m" font-size="11.5" fill="#fff">span 2 · search_context</text></g>
+        <g data-step="3"><path d="M747.5,154 V422" stroke="#f3d27a" stroke-opacity=".35" stroke-width="7" stroke-linecap="round" fill="none" filter="url(#g10glow)"/><path class="gdots" d="M747.5,154 V422" stroke="#c99a2e" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0 9" fill="none"/><circle r="3.5" fill="#fff4cf" stroke="#e0b443" stroke-width="1.5" filter="url(#g10glow)" opacity="0"><animateMotion dur="2.0s" begin="0.6000000000000001s" repeatCount="indefinite" path="M747.5,154 V422"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.85;1" dur="2.0s" begin="0.6000000000000001s" repeatCount="indefinite"/></circle><rect x="640" y="424" width="215" height="17" fill="#e2504a"/><text x="648" y="437" class="m" font-size="11.5" fill="#fff">span 3 · fatos</text></g>
+        <g data-step="4"><path d="M992.5,334 V446" stroke="#f3d27a" stroke-opacity=".35" stroke-width="7" stroke-linecap="round" fill="none" filter="url(#g10glow)"/><path class="gdots" d="M992.5,334 V446" stroke="#c99a2e" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0 9" fill="none"/><circle r="3.5" fill="#fff4cf" stroke="#e0b443" stroke-width="1.5" filter="url(#g10glow)" opacity="0"><animateMotion dur="2.0s" begin="0.8s" repeatCount="indefinite" path="M992.5,334 V446"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.85;1" dur="2.0s" begin="0.8s" repeatCount="indefinite"/></circle><rect x="885" y="448" width="215" height="17" fill="#e2504a"/><text x="893" y="461" class="m" font-size="11.5" fill="#fff">span 4 · read_source</text></g>
+        <g data-step="5"><path d="M1237.5,334 V470" stroke="#f3d27a" stroke-opacity=".35" stroke-width="7" stroke-linecap="round" fill="none" filter="url(#g10glow)"/><path class="gdots" d="M1237.5,334 V470" stroke="#c99a2e" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0 9" fill="none"/><circle r="3.5" fill="#fff4cf" stroke="#e0b443" stroke-width="1.5" filter="url(#g10glow)" opacity="0"><animateMotion dur="2.0s" begin="1.0s" repeatCount="indefinite" path="M1237.5,334 V470"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.85;1" dur="2.0s" begin="1.0s" repeatCount="indefinite"/></circle><rect x="1130" y="472" width="215" height="17" fill="#e2504a"/><text x="1138" y="485" class="m" font-size="11.5" fill="#fff">span 5 · resposta</text></g>
+      </svg>
+
+      <div class="qcard run" data-step="1" style="left: 150px; top: 192px;">
+        <div class="k">1 · A pergunta</div>
+        <div>“A Orion pede reembolso 45 dias após renovar. Tem direito? Quem aprova?”</div>
+        <div class="m">as-of 2026-09-29</div>
+      </div>
+      <div class="qcard ctx" data-step="2" style="left: 395px; top: 12px;">
+        <div class="k">2 · Busca</div>
+        <code>search_context</code>
+        <div style="font-size: 14px; margin-top: 4px;">fatos sobre Orion, contrato e reembolso, válidos em 29/09/2026</div>
+      </div>
+      <div class="qcard ctx" data-step="3" style="left: 640px; top: 12px;">
+        <div class="k">3 · Fatos com data</div>
+        <ul>
+          <li><s>Regra de 2023</s>: fechada, não apagada</li>
+          <li>Contrato 7.3: 60 dias se o SLA falhar</li>
+          <li>Agosto: 99,33% &lt; 99,9%</li>
+        </ul>
+      </div>
+      <div class="qcard run" data-step="4" style="left: 885px; top: 192px;">
+        <div class="k">4 · Confere</div>
+        <div><code>read_source</code> no contrato. Busca de novo, cruza as datas.</div>
+        <div class="m">até 15 turnos</div>
+      </div>
+      <div class="qcard run" data-step="5" style="left: 1130px; top: 192px;">
+        <div class="k">5 · Responde</div>
+        <div style="font-size: 14.5px;">Sim, pro-rata pela cláusula 7.3. Aprova: RevOps (Tomás Herrera), não Finance.</div>
+        <div class="m" style="font-size: 11.5px;">Sources: MSA · INC-2304 · #revops</div>
+      </div>
+      <div class="qcard ctl" data-step="6" style="left: 1375px; top: 372px;">
+        <div class="k">6 · O trace</div>
+        <div style="font-size: 14px;">Cada passo vira um span no mesmo trace: tools, tokens, custo e latência. Um evaluator compara com o gabarito da Q01.</div>
+      </div>
+    </div>
+    <div class="callout" data-step="7" style="margin-top: 22px;">
+      <span class="tag red">A armadilha</span>
+      <span>Com a regra de 2023 na janela, a resposta sai plausível e errada: “não tem direito, quem aprova é Finance”. Sem fato com data, o agente não erra alto. <em>Erra em silêncio.</em></span>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ 11 · TIRA UMA CAMADA ═════════ -->
+<section class="slide bg-hatch" data-title="Eliminação">
+  <div class="content">
+    <div class="kicker rv">[ O teste de eliminação · camada por camada ]</div>
+    <h2 class="disp h1 rv" style="--d:1;">Tira uma camada, <span class="hl">perde uma garantia.</span></h2>
+    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; flex: 1;">
+      <div class="loss ctx rv" style="--d:2;">
+        <div class="lk">Sem context engine</div>
+        <div class="ls">Responde com a regra de 2023.</div>
+        <p>Plausível, confiante e errado. E ninguém percebe.</p>
+        <div class="leps"><span>02</span><span>07</span><span>11</span><span>13</span></div>
+      </div>
+      <div class="loss run rv" style="--d:3;">
+        <div class="lk">Sem agent runtime</div>
+        <div class="ls">Funciona no notebook.</div>
+        <p>Em produção ninguém sabe onde roda, quem paga o CPU parado, nem o que acontece se cair no minuto 40.</p>
+        <div class="leps"><span>04</span><span>05</span><span>06</span><span>14</span></div>
+      </div>
+      <div class="loss ctl rv" style="--d:4;">
+        <div class="lk">Sem control plane</div>
+        <div class="ls">Ninguém sabe se estava certo.</div>
+        <p>Nem quanto custou, nem qual prompt mudou. Você não tem um sistema. Tem um gasto.</p>
+        <div class="leps"><span>03</span><span>08</span><span>09</span><span>12</span><span>13</span></div>
+      </div>
+      <div class="loss fab rv" style="--d:5;">
+        <div class="lk">Sem software fabric</div>
+        <div class="ls">10 agentes, 10 ilhas.</div>
+        <p>Sem registro, sem identidade por agente, sem rota entre agente, tool e modelo.</p>
+        <div class="leps"><span>10</span><span>14</span><span>15</span></div>
+      </div>
+    </div>
+    <div class="callout rv" style="--d:6; margin-top: 26px;">
+      <span class="tag">A tese</span>
+      <span>O modelo você troca amanhã. As quatro camadas em volta dele, <em>ninguém copia.</em></span>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ 12 · A DEFINIÇÃO ═════════ -->
+<section class="slide dark" data-title="A definição">
+  <div class="content" style="justify-content: center;">
+    <div class="kicker rv">[ A definição · em uma frase ]</div>
+    <p class="rv" style="--d:1; font: 800 64px/1.1 var(--disp); letter-spacing: -.035em; margin-top: 30px; max-width: 1580px;">Engenharia agêntica é construir <span class="hl">o sistema em volta do modelo</span> (contexto, runtime, controle e conexões) pra que a IA entregue trabalho <span class="hl">verificável</span> sem você no meio.</p>
+    <div class="kicker rv" style="--d:2; margin-top: 50px;">O modelo é o miolo · o sistema é a disciplina</div>
+    <p class="lead rv" style="--d:3; margin-top: 20px;">Você acabou de ver as quatro camadas <b>num sistema que roda</b>. O resto da série constrói cada uma.</p>
+  </div>
+</section>
+
+<!-- ═════════ 14 · FECHO + PONTE ═════════ -->
+<section class="slide bg-hatch" data-title="O fecho">
+  <div class="content" style="flex-direction: row; align-items: center; gap: 70px;">
+    <div style="flex: 1;">
+      <div class="kicker rv">[ O fecho · EP 01 ]</div>
+      <h2 class="disp rv" style="--d:1; font-size: 110px; margin: 24px 0 26px;">A IA constrói.<br><span class="hl">Você é dono.</span></h2>
+      <p class="lead rv" style="--d:2; max-width: 900px;">O modelo escreve o código. A escada, os gates, o sistema em volta: <b>isso é engenharia. Isso é seu.</b></p>
+      <div class="cta rv" style="--d:3; margin-top: 36px; max-width: 900px;">
+        <div class="k">Punchline · CTA</div>
+        <div class="t">Comenta: em que degrau você tá? 1, 2, 3 ou 4?</div>
+      </div>
+    </div>
+    <div class="bridge rv" style="--d:4; width: 560px;">
+      <span class="tag" style="align-self: flex-start;">Ponte → 02</span>
+      <q>Uma spec é um TESTE que ainda não rodou. Como se valida de verdade?</q>
+      <div class="next">
+        <div class="m">Próximo · domingo, 15/nov</div>
+        <div class="disp" style="font-size: 38px; line-height: 1;">Pare de escrever código. <span class="hl">Escreva specs.</span></div>
+        <div style="font-family: var(--mono); font-size: 14px; color: #8d8a80; margin-top: 12px;">EP 02 · Spec-Driven Development com Claude Code</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<script>
+  const stage = document.getElementById('stage');
+  const slides = [...stage.querySelectorAll('.slide')];
+  const N = slides.length;
+  const pad = (n) => String(n).padStart(2, '0');
+
+  function fit() {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    stage.style.transform = `translate(-50%, -50%) scale(${s})`;
+  }
+  addEventListener('resize', fit);
+  fit();
+
+  slides.forEach((s, i) => {
+    s.insertAdjacentHTML('afterbegin',
+      `<div class="frame"></div>` +
+      `<header class="bar top"><div class="brand"><i></i>Luan Moreno · Engenharia Agêntica</div>` +
+      `<div class="where">Série YouTube · <b>EP 01 · ${s.dataset.title}</b></div>` +
+      `<div class="count">${pad(i + 1)} / ${pad(N)}</div></header>` +
+      `<footer class="bar bottom"><span>Primeiros Passos com Engenharia Agêntica · EP 01</span><span>O que é engenharia agêntica?</span></footer>`);
+    s._max = Math.max(1, ...[...s.querySelectorAll('[data-step]')].map((e) => +e.dataset.step));
+  });
+
+  let idx = 0, step = 1;
+  function render() {
+    slides.forEach((s, i) => s.classList.toggle('is-active', i === idx));
+    slides[idx].querySelectorAll('[data-step]').forEach((e) => e.classList.toggle('shown', +e.dataset.step <= step));
+    history.replaceState(null, '', '#' + (idx + 1) + (step > 1 ? '.' + step : ''));
+  }
+  function go(i, st) {
+    idx = Math.max(0, Math.min(N - 1, i));
+    step = Math.max(1, Math.min(slides[idx]._max, st || 1));
+    render();
+  }
+  const next = () => (step < slides[idx]._max ? (step++, render()) : go(idx + 1, 1));
+  const prev = () => (step > 1 ? (step--, render()) : idx > 0 && go(idx - 1, slides[idx - 1]._max));
+
+  document.addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'ArrowDown', ' ', 'PageDown'].includes(e.key)) { e.preventDefault(); next(); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
+    else if (e.key === 'Home') go(0, 1);
+    else if (e.key === 'End') go(N - 1, slides[N - 1]._max);
+    else if (e.key === 'f' || e.key === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  });
+
+  /* #9 opens slide 9; #9.4 opens slide 9 with its first 4 build steps shown (handy for retakes) */
+  const m = location.hash.match(/^#(\d+)(?:\.(\d+))?/);
+  go(m ? +m[1] - 1 : 0, m && m[2] ? +m[2] : 1);
+</script>
+</body>
+</html>
